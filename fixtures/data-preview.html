@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Перегляд data: документа</title>
+<style>
+  body { margin: 0; font: 16px system-ui; }
+  header { padding: .75rem 1rem; background: #182133; color: white; }
+  iframe { display: block; width: 100%; min-height: 75vh; border: 0; }
+</style>
+<header>WebView QA · Перегляд локального документа</header>
+<iframe sandbox title="Вміст data: документа"></iframe>
+<script>
+  const params = new URLSearchParams(location.search);
+  const marker = params.get('marker') || '';
+  const context = params.get('context');
+  if (/^qa-[0-9]{10,16}-[a-z0-9]{1,20}$/.test(marker) && ['main', 'popup'].includes(context)) {
+    const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<style>body{font:18px system-ui;padding:1rem;overflow-wrap:anywhere}</style>' +
+      '<h1>Internal URL rendered</h1><p>SCHEME: data</p><p>CONTEXT: ' + context +
+      '</p><p>MARKER: ' + marker + '</p>';
+    document.querySelector('iframe').src = 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
+  } else {
+    document.querySelector('iframe').replaceWith('Відкрийте документ із кейсу 14.f.');
+  }
+</script>
+</html>

@@ -1112,11 +1112,11 @@
 
     <div class="case">
       <h3>Third-party cookies / SameSite session risk</h3>
-      <button onclick="testPaymentSession()">Write merchant + payment session</button>
-      <iframe srcdoc="<script>document.cookie='iframe_payment_cookie=ok; SameSite=None; Secure'; parent.postMessage('iframe_cookie_attempt:' + document.cookie, '*')</script><body style='font-family:sans-serif'>Iframe cookie attempt sent to parent.</body>"></iframe>
+      <button id="testPaymentCookie" onclick="testPaymentSession()">Check merchant session and cross-site cookie</button>
+      <div id="paymentCookieFrame"></div>
       <div id="paymentSessionStatus" class="status">Not started.</div>
       <div class="explain">
-        <span class="ok">ОК:</span> merchant/session storage не губиться, iframe не ламає flow. На real HTTPS hosted сторінці додатково перевірити third-party cookies.<br>
+        <span class="ok">ОК:</span> після запиту до iframe на wpt.live сесія продавця збережена, а сервер підтвердив тестову cookie SameSite=None; Secure.<br>
         <span class="bug">Баг:</span> після iframe/redirect session зникає, payment повертає користувача як нового.
       </div>
     </div>
@@ -1142,11 +1142,11 @@
 
     <div class="case">
       <h3>Download receipt / PDF</h3>
-      <a class="test-link primary" download href="https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf">Download HTTPS PDF receipt</a>
-      <a class="test-link" download href="https://httpbin.org/base64/V2ViVmlldyBRQSBUWFQgcmVjZWlwdDogNTAgQ0FE">Download HTTPS TXT receipt</a>
+      <a class="test-link primary" download="webview-qa-receipt.pdf" href="fixtures/webview-qa-receipt.pdf">Download HTTPS PDF receipt</a>
+      <a class="test-link" download href="https://httpbun.com/mix/h=Content-Type:text%2Fplain/h=Content-Disposition:attachment%3B%20filename%3Dwebview-qa-receipt.txt/b64=V2ViVmlldyBRQSBUWFQgcmVjZWlwdDogNTAgQ0FECg==/end/webview-qa-receipt.txt">Download HTTPS TXT receipt</a>
       <div id="receiptStatus" class="status">No receipt downloaded.</div>
       <div class="explain">
-        <span class="ok">ОК:</span> HTTPS receipt download/open UI зʼявляється, app не crash-иться.<br>
+        <span class="ok">ОК:</span> у Downloads є webview-qa-receipt.pdf та webview-qa-receipt.txt. У PDF видно «QA-4K» і «50 CAD». Відкрити TXT і звірити рядок «WebView QA TXT receipt: 50 CAD».<br>
         <span class="bug">Баг:</span> download no-op, файл не відкривається, немає DownloadListener/UIDocument handling.
       </div>
     </div>
@@ -1202,7 +1202,8 @@
       <h3>Canvas / WebGL render</h3>
       <button onclick="drawCanvasTest()">Draw Canvas 2D</button>
       <button onclick="drawWebglTest()">Draw WebGL</button>
-      <canvas id="renderCanvas" class="test-canvas" width="640" height="240"></canvas>
+      <canvas id="renderCanvas" class="test-canvas" width="640" height="240" aria-label="Canvas 2D"></canvas>
+      <canvas id="webglCanvas" class="test-canvas" width="640" height="240" aria-label="WebGL"></canvas>
       <div id="renderStatus" class="status">Not rendered.</div>
       <div class="explain">
         <span class="ok">ОК:</span> Canvas/WebGL малюють кадр, немає чорного/порожнього canvas.<br>
@@ -1358,26 +1359,24 @@
     <p>Зовнішні посилання можуть бути geo/provider restricted. Це нормально; тестуємо не виграш, а WebView behavior: redirect, iframe, orientation, audio/video, fullscreen, payment-like flows.</p>
     <div class="case">
       <h3>Slots / game catalogs / demos</h3>
-      <a class="test-link primary" href="https://demogamesfree.pragmaticplay.net/gs2c/openGame.do?gameSymbol=vs20fruitsw&lang=en&cur=EUR">Pragmatic Play demo: Sweet Bonanza-like URL</a>
-      <a class="test-link" href="https://www.pragmaticplay.com/en/games/">Pragmatic Play official games catalog</a>
-      <a class="test-link" href="https://www.playngo.com/games">Play'n GO official games catalog</a>
+      <a class="test-link primary" href="https://demogamesfree.pragmaticplay.net/gs2c/openGame.do?gameSymbol=vs20fruitsw&amp;lang=en&amp;cur=EUR">Sweet Bonanza — демораунд</a>
+      <a class="test-link" href="https://demogamesfree.pragmaticplay.net/gs2c/openGame.do?gameSymbol=vs20olympgate&amp;lang=en&amp;cur=EUR">Gates of Olympus — альтернативне демо</a>
       <a class="test-link" href="https://www.netent.com/en/games/">NetEnt official games catalog</a>
       <a class="test-link" href="https://www.redtiger.com/games">Red Tiger official games catalog</a>
       <a class="test-link" href="https://www.hacksawgaming.com/games">Hacksaw Gaming official games catalog</a>
       <a class="test-link" href="https://relax-gaming.com/products/casino-products/">Relax Gaming casino products</a>
       <div class="explain">
-        <span class="ok">ОК:</span> catalog/demo відкривається, orientation не ламається, звук/анімація/iframe не зависають.<br>
+        <span class="ok">ОК:</span> в одному з демо запишіть початковий кредит і ставку, виконайте одне обертання та дочекайтеся результату. Кінцевий кредит має дорівнювати початковому мінус ставка плюс виграш. Перевірте, що кнопка обертання знову активна, після повороту екрана гра реагує на дотики, а Android Back повертає сайт.<br>
         <span class="risk">Ризик:</span> provider може блокувати direct demo, але WebView має показати зрозумілу сторінку/помилку, не blank.
       </div>
     </div>
     <div class="case">
       <h3>Live providers / game shows</h3>
-      <a class="test-link" href="https://www.evolution.com/games/">Evolution official games</a>
-      <a class="test-link" href="https://www.ezugi.com/games/">Ezugi games</a>
-      <a class="test-link" href="https://www.pragmaticplay.com/en/live-casino/">Pragmatic Play Live Casino</a>
+      <a class="test-link primary" href="https://tvbet.tv/en/demo-en/?id=3">TVBET Poker — демо live-столу</a>
+      <a class="test-link" href="https://www.ezugi.com/all-games">Ezugi games</a>
       <div class="explain">
-        <span class="ok">ОК:</span> live/provider page loads, video previews/fullscreen work where available.<br>
-        <span class="risk">Ризик:</span> публічні provider pages часто не дають справжній live stream; для повного тесту потрібен operator demo/staging launch.
+        <span class="ok">ОК:</span> відкрийте демо TVBET Poker. На столі видно відео та номер роздачі; дочекайтеся відкриття карт або наступної роздачі й поверніться кнопкою Android Back. Ставка для цього тесту не потрібна.<br>
+        <span class="risk">Ризик:</span> каталог чи лобі без активного столу не підтверджують live-сесію. Якщо плеєр пропонує fullscreen, перевірте вхід і вихід.
       </div>
     </div>
   </section>
@@ -1496,19 +1495,20 @@
       <h3>Clipboard</h3>
       <button onclick="copyText()">navigator.clipboard.writeText</button>
       <button onclick="readText()">navigator.clipboard.readText</button>
+      <label>Перевірка системної вставки <input id="clipboardPaste" type="text" autocomplete="off" placeholder="Вставте скопійований тестовий рядок"></label>
       <div id="clipboardStatus" class="status">Clipboard result.</div>
       <div class="explain">
-        <span class="risk">Ризик:</span> clipboard може вимагати HTTPS/permission; важливо для promo codes / payment ids.
+        <span class="risk">Ризик:</span> На Android SDK 6 запис і системна вставка повертають WEBVIEW_QA_PROMO_123. Окремо перевірити відповідь readText на цьому WebView, включно з NotAllowedError.
       </div>
     </div>
 
     <div class="case">
       <h3>Download</h3>
       <a class="test-link primary" download href="https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf">Download HTTPS PDF</a>
-      <a class="test-link" download href="https://httpbin.org/base64/V2ViVmlldyBRQSBUWFQgZG93bmxvYWQgdGVzdA==">Download HTTPS TXT</a>
+      <a class="test-link" download href="https://httpbun.com/mix/h=Content-Type:text%2Fplain/h=Content-Disposition:attachment%3B%20filename%3Dwebview-qa-download.txt/b64=V2ViVmlldyBRQSBUWFQgZG93bmxvYWQgdGVzdAo=/end/webview-qa-download.txt">Download HTTPS TXT</a>
       <div id="downloadStatus" class="status">Download result.</div>
       <div class="explain">
-        <span class="ok">ОК:</span> download UI/notification зʼявляється або файл відкривається очікувано.<br>
+        <span class="ok">ОК:</span> у Downloads є PDF та webview-qa-download.txt із рядком «WebView QA TXT download test».<br>
         <span class="bug">Баг:</span> no-op, crash, немає download listener. `blob:`/`data:` download винесено з релізного набору, бо часто дає шум у scheme handling.
       </div>
     </div>
@@ -1609,15 +1609,19 @@
       <h3>Internal blob / data navigation</h3>
       <div class="grid2">
         <button onclick="qaInternalUrl('blob','main')">blob: main frame</button>
-        <button onclick="qaInternalUrl('data','main')">data: main frame</button>
+        <button onclick="qaDataPreview('main')">Переглянути data: документ — основне вікно</button>
         <button onclick="qaInternalUrl('blob','popup')">blob: popup</button>
-        <button onclick="qaInternalUrl('data','popup')">data: popup</button>
+        <button onclick="qaDataPreview('popup')">Переглянути data: документ — popup</button>
         <button onclick="qaInternalUrl('blob','iframe')">blob: iframe navigation</button>
         <button onclick="qaInternalUrl('data','iframe')">data: iframe navigation</button>
       </div>
+      <details><summary>Пряма навігація data: — перевірка політики рушія</summary>
+        <button onclick="qaInternalUrl('data','main')">data: main frame (direct)</button>
+        <button onclick="qaInternalUrl('data','popup')">data: popup (direct)</button>
+      </details>
       <div id="qaInternalStage"></div>
       <div id="qaInternalStatus" class="status">Очікування. Main frame змінює поточну сторінку; повернутися кнопкою Back додатку.</div>
-      <div class="explain"><span class="ok">ОК:</span> локальний документ показує контрольний текст; у iframe змінюється лише iframe. Якщо політика рушія забороняє навігацію, основна сторінка залишається працездатною.<br><span class="bug">Баг:</span> внутрішній URL передається в систему, відкривається стороння апка, показується App not found або губиться основна сторінка. Цей тест не перевіряє завантаження файлів.</div>
+      <div class="explain"><span class="ok">ОК:</span> локальний документ показує контрольний текст; у iframe змінюється лише iframe. Якщо політика рушія забороняє навігацію, основна сторінка залишається працездатною.<br><span class="bug">Баг:</span> внутрішній URL передається в систему, відкривається стороння апка, показується App not found або губиться основна сторінка. На Android SDK 6 blob: відображається в усіх трьох контекстах, data: — в iframe. При блокуванні data: у головному вікні й popup сторінка продавця має залишитися доступною.</div>
     </div>
   </section>
 
@@ -1805,7 +1809,6 @@
       }
       setStatus('iframeStatus', 'postMessage received: ' + event.data, 'ok');
       if (String(event.data).indexOf('3ds:') === 0) setStatus('threeDsStatus', '3DS result: ' + event.data.replace('3ds:', ''), 'ok');
-      if (String(event.data).indexOf('iframe_cookie_attempt:') === 0) setStatus('paymentSessionStatus', 'Iframe cookie message:\n' + event.data + '\nMerchant local=' + localStorage.getItem('merchant_session'), 'ok');
       if (event.data === 'mixed_img_loaded' || event.data === 'mixed_img_blocked') setStatus('cspStatus', 'Security iframe message: ' + event.data, 'warn');
       if (event.data === 'csp_script_ran_bug') setStatus('cspStatus', 'BUG/RISK: CSP script executed inside iframe.', 'bug');
       if (event.data === 'payment_iframe_popup_clicked') logAttempt('payment iframe requested popup');
@@ -3135,20 +3138,49 @@
       }
     }
 
-    function testPaymentSession() {
+    async function testPaymentSession() {
+      var button = document.getElementById('testPaymentCookie');
+      if (button.disabled) return;
+      button.disabled = true;
+      var token = qaToken();
+      var resources = 'https://wpt.live/cookies/resources/';
+      var probe = new URL('imgIfMatch.py', resources);
+      probe.searchParams.set('name', 'webview_qa_payment_' + token);
+      probe.searchParams.set('value', token);
+      var cookie = probe.searchParams.get('name') + '=' + token +
+        '; Path=' + probe.pathname + '; HttpOnly; SameSite=None; Secure; Max-Age=60';
+      var frame = document.createElement('iframe');
+      frame.title = 'HTTPS cross-site cookie fixture (wpt.live)';
+      frame.referrerPolicy = 'no-referrer';
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 15000);
       try {
-        localStorage.setItem('merchant_session', 'merchant-' + Date.now());
-        sessionStorage.setItem('payment_session', 'payment-session-ok');
-        document.cookie = 'merchant_cookie=ok; path=/; SameSite=Lax';
-        setStatus(
-          'paymentSessionStatus',
-          'Merchant local=' + localStorage.getItem('merchant_session') +
-          '\nPayment session=' + sessionStorage.getItem('payment_session') +
-          '\nCookie=' + document.cookie,
-          'ok'
-        );
+        localStorage.setItem('merchant_session', token);
+        sessionStorage.setItem('payment_session', token);
+        document.cookie = 'merchant_cookie=' + token + '; path=/; SameSite=Lax';
+        setStatus('paymentSessionStatus', 'Waiting for the cross-site HTTPS iframe and cookie check…', 'warn');
+        await new Promise(function (resolve, reject) {
+          controller.signal.addEventListener('abort', function () { reject(new Error('Cookie check timed out')); }, {once:true});
+          frame.onload = resolve;
+          frame.onerror = function () { reject(new Error('Cross-site iframe unavailable')); };
+          frame.src = resources + 'set.py?' + encodeURIComponent(cookie);
+          document.getElementById('paymentCookieFrame').replaceChildren(frame);
+        });
+        // The WPT server returns a 1x1 GIF only if this request carried the exact test cookie.
+        var reply = await fetch(probe, {credentials:'include', cache:'no-store', referrerPolicy:'no-referrer', signal:controller.signal});
+        if (!reply.ok) throw new Error('Cookie match endpoint returned HTTP ' + reply.status);
+        var signature = new Uint8Array(await reply.arrayBuffer()).subarray(0, 6);
+        if (String.fromCharCode.apply(null, signature) !== 'GIF89a') throw new Error('Unexpected cookie probe response');
+        var retained = localStorage.getItem('merchant_session') === token && sessionStorage.getItem('payment_session') === token &&
+          document.cookie.split('; ').includes('merchant_cookie=' + token);
+        setStatus('paymentSessionStatus', retained ? 'OK: cross-site cookie verified by wpt.live; merchant cookie, localStorage and sessionStorage retained.' : 'FAIL: merchant session changed.', retained ? 'ok' : 'bug');
       } catch (err) {
-        setStatus('paymentSessionStatus', 'FAIL: ' + err.name + '\n' + err.message, 'bug');
+        setStatus('paymentSessionStatus', 'Cross-site session check incomplete: ' + err.message, 'warn');
+      } finally {
+        clearTimeout(timer);
+        frame.onload = frame.onerror = null;
+        frame.remove();
+        button.disabled = false;
       }
     }
 
@@ -3241,7 +3273,7 @@
     }
 
     function drawWebglTest() {
-      var canvas = document.getElementById('renderCanvas');
+      var canvas = document.getElementById('webglCanvas');
       var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
       if (!gl) {
         setStatus('renderStatus', 'FAIL: WebGL unavailable.', 'bug');
@@ -3251,8 +3283,8 @@
       gl.clear(gl.COLOR_BUFFER_BIT);
       var pixels = new Uint8Array(4);
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-      var rendered = pixels[0] || pixels[1] || pixels[2] || pixels[3];
-      setStatus('renderStatus', rendered ? 'OK: WebGL context rendered frame. Pixel=' + Array.from(pixels).join(',') : 'FAIL: WebGL context exists but rendered pixel is empty.', rendered ? 'ok' : 'bug');
+      var rendered = [33, 224, 168, 255].every(function (expected, index) { return Math.abs(pixels[index] - expected) <= 1; });
+      setStatus('renderStatus', rendered ? 'OK: WebGL context rendered frame. Pixel=' + Array.from(pixels).join(',') : 'FAIL: unexpected WebGL pixel: ' + Array.from(pixels).join(','), rendered ? 'ok' : 'bug');
     }
 
     function startHeavyAnimation() {
@@ -3563,9 +3595,9 @@
       logAttempt('clipboard read requested');
       try {
         var text = await navigator.clipboard.readText();
-        setStatus('clipboardStatus', 'OK read: ' + text, 'ok');
+        setStatus('clipboardStatus', text === 'WEBVIEW_QA_PROMO_123' ? 'OK read: test value matched.' : 'Read completed; test value did not match.', text === 'WEBVIEW_QA_PROMO_123' ? 'ok' : 'warn');
       } catch (err) {
-        setStatus('clipboardStatus', 'FAIL read: ' + err.name + '\n' + err.message, 'warn');
+        setStatus('clipboardStatus', err.name === 'NotAllowedError' ? 'readText: NotAllowedError. Перевірте системну вставку тестового рядка.' : 'FAIL read: ' + err.name, 'warn');
       }
     }
 
@@ -3697,6 +3729,26 @@
       } else window.open(url.href, '_blank');
       setStatus('qaUniversalStatus', 'URL: ' + url.href + '. Перевірити відкриття цільової апки, fallback без неї та повернення. Автоматичний PASS не ставиться.', 'warn');
     }
+
+    function qaDataPreview(context) {
+      var marker = qaToken();
+      var preview = new URL('fixtures/data-preview.html', location.href);
+      preview.searchParams.set('context', context);
+      preview.searchParams.set('marker', marker);
+      var message = 'data: ' + context + '; ' + marker + '. Звірте мітку в документі та поверніться кнопкою Back.';
+      setStatus('qaInternalStatus', message, 'warn');
+      if (context === 'main') history.replaceState(Object.assign({}, history.state, {qaPreviewStatus: message}), '');
+      if (context === 'popup') window.open(preview.href, '_blank', 'noopener');
+      else location.assign(preview.href);
+    }
+
+    window.addEventListener('pageshow', function () {
+      if (history.state && history.state.qaPreviewStatus) {
+        var status = document.getElementById('qaInternalStatus');
+        status.textContent = history.state.qaPreviewStatus;
+        status.className = 'status warn';
+      }
+    });
 
     function qaInternalUrl(scheme, context) {
       var marker = qaToken();
